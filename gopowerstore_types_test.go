@@ -1,6 +1,6 @@
 /*
  *
- * Copyright © 2020-2024 Dell Inc. or its subsidiaries. All Rights Reserved.
+ * Copyright © 2020-2026 Dell Inc. or its subsidiaries. All Rights Reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,6 +74,32 @@ func TestAPIError_VolumeAlreadyRemovedFromVolumeGroup(t *testing.T) {
 	apiError.StatusCode = http.StatusUnprocessableEntity
 	apiError.Message = "One or more volumes to be removed are not part of the volume group"
 	assert.True(t, apiError.VolumeAlreadyRemovedFromVolumeGroup())
+}
+
+func TestAPIError_SyncReplicationSessionNotPaused(t *testing.T) {
+	// Case 1: Wrong status code
+	apiError := NewAPIError()
+	apiError.StatusCode = http.StatusUnprocessableEntity
+	apiError.Message = "The operation is restricted as sync replication session for resource csi-default-CX27QM3-Zero is not paused."
+	assert.False(t, apiError.SyncReplicationSessionNotPaused())
+
+	// Case 2: Correct status code but unrelated message
+	apiError = NewAPIError()
+	apiError.StatusCode = http.StatusBadRequest
+	apiError.Message = "some unrelated error"
+	assert.False(t, apiError.SyncReplicationSessionNotPaused())
+
+	// Case 3: Correct status and matching message (delete path)
+	apiError = NewAPIError()
+	apiError.StatusCode = http.StatusBadRequest
+	apiError.Message = "The operation is restricted as sync replication session for resource csi-default-CX27QM3-Zero is not paused."
+	assert.True(t, apiError.SyncReplicationSessionNotPaused())
+
+	// Case 4: Correct status and matching message (provision path)
+	apiError = NewAPIError()
+	apiError.StatusCode = http.StatusBadRequest
+	apiError.Message = "HTTP 400: The operation is restricted as sync replication session for resource csi-vg is not paused."
+	assert.True(t, apiError.SyncReplicationSessionNotPaused())
 }
 
 func TestAPIError_FSCreationLimitReached(t *testing.T) {
