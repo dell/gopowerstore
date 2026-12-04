@@ -23,8 +23,7 @@ unit_test_paths= ./ ./api
 all: unit-test int-test check gosec mocks
 
 unit-test:
-	go clean -cache
-	go test -v -coverprofile=c.out $(unit_test_paths)
+	@bash -c 'eval "$$(cd ../.. && tools/get-project-ci-params.sh gopowerstore)"; GITHUB_OUTPUT=/dev/null ../../.github/actions/go-code-tester/entrypoint.sh "$$CODE_COVERAGE_TARGET" "." "$$SKIP_LIST" "true" "$$SKIP_TEST" "$$RUN_TEST" "$$EXCLUDE_DIRECTORIES"'
 
 int-test:
 	source $(integration_tests_path)/GOPOWERSTORE_TEST.env \
